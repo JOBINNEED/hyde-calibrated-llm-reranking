@@ -9,6 +9,8 @@ import numpy as np
 import faiss
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
 from common import log, load_config, load_json
 from evaluate import load_runs, evaluate_system
 

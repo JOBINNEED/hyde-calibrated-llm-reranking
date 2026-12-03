@@ -11,15 +11,23 @@ S3 HyDE,ndcg@10,0.445328
 S3 HyDE,map,0.041133
 S3 HyDE,precision@10,0.478
 S3 HyDE,recall@100,0.070736
+"H1 RRF(BM25,HyDE)",ndcg@10,0.587284
+"H1 RRF(BM25,HyDE)",map,0.064115
+"H1 RRF(BM25,HyDE)",precision@10,0.634
+"H1 RRF(BM25,HyDE)",recall@100,0.094255
 S4 Cross-encoder,ndcg@10,0.638221
 S4 Cross-encoder,map,0.05409
 S4 Cross-encoder,precision@10,0.692
 S4 Cross-encoder,recall@100,0.070736
-S5 Clef noul,ndcg@10,0.750436
-S5 Clef noul,map,0.059148
-S5 Clef noul,precision@10,0.76
-S5 Clef noul,recall@100,0.070736
-S6 Clef score,ndcg@10,0.760274
-S6 Clef score,map,0.059293
-S6 Clef score,precision@10,0.77
-S6 Clef score,recall@100,0.070736
+S5 d3 noul,ndcg@10,0.750436
+S5 d3 noul,map,0.059148
+S5 d3 noul,precision@10,0.76
+S5 d3 noul,recall@100,0.070736
+S6 d3 score,ndcg@10,0.760274
+S6 d3 score,map,0.059293
+S6 d3 score,precision@10,0.77
+S6 d3 score,recall@100,0.070736
+"E1 RRF(S4,S5,S6)",ndcg@10,0.786284
+"E1 RRF(S4,S5,S6)",map,0.060636
+"E1 RRF(S4,S5,S6)",precision@10,0.806
+"E1 RRF(S4,S5,S6)",recall@100,0.070736

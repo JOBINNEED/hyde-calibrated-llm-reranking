@@ -64,14 +64,13 @@ reranker:
 cross_encoder:
   model: cross-encoder/ms-marco-MiniLM-L-6-v2
   max_length: 512
-  # Which candidate fields form the CE's query side. The decision model's state
-  # carries BOTH `query` (terse keyword title, "coronavirus origin") and
-  # `question` (natural language, "what is the origin of COVID-19"). Feeding the
-  # CE `query` alone gave it strictly less information than S5/S6 and put it on
-  # its worst input distribution, since ms-marco-MiniLM was trained on
-  # natural-language questions. Both fields = an information-matched baseline.
-  # Run the single-field variants as an ablation via --query-fields.
-  query_fields: [query, question]
+  # Which topic fields form the CE's query side: `query` is the terse keyword
+  # title ("coronavirus origin"), `question` the natural-language form ("what is
+  # the origin of COVID-19"). The submitted runs/S4_ce.trec used the title only,
+  # so that is the value here: this file reproduces the reported numbers.
+  # The d3 re-ranker sees both fields; for the information-matched baseline run
+  #   python scripts/04_rerank_ce.py --query-fields query question --tag title_question
+  query_fields: [query]
 
 # ---- Evaluation ----
 eval:

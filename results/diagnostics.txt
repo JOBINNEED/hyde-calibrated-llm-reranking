@@ -1,0 +1,27 @@
+SYSTEMS  (nDCG@10 standard = unjudged counted as non-relevant; condensed = unjudged removed)
+system                         docs/topic  nDCG@10  judged@10  condensed     gap
+S1 BM25                             100.0   0.5722      0.888     0.6324  0.0602
+S2 Dense                            100.0   0.1224      0.170     0.3131  0.1907
+S3 HyDE                             100.0   0.4453      0.530     0.7284  0.2831
+H1 RRF(BM25,HyDE)                   100.0   0.5873      0.786     0.7031  0.1158
+S4 Cross-encoder                    100.0   0.6382      0.784     0.7448  0.1066
+S5 d3 noul                          100.0   0.7504      0.796     0.8531  0.1026
+S6 d3 score                         100.0   0.7603      0.806     0.8594  0.0991
+E1 RRF(S4,S5,S6)                    100.0   0.7863      0.860     0.8395  0.0532
+
+CANDIDATE POOLS  (rel = grade>=1, g2 = grade 2, per topic; oracle = best possible re-ranking)
+pool                                     size    rel     g2  judged  oracle@10  topics<10 g2
+BM25 top-100                            100.0   46.2   34.2   0.704     0.9434            11
+HyDE top-100 (frozen candidate pool)    100.0   34.0   27.3   0.399     0.9162            11
+RRF(BM25,HyDE) top-100                  100.0   43.8   33.7   0.591     0.9638             7
+BM25 ∪ HyDE (not re-ranked here)        189.1   71.4   54.2   0.537     0.9825             4
+
+BM25 top-100 and HyDE top-100 share 10.9 documents per topic on average.
+
+RE-RANK DEPTH  (S6 d3 score applied to the top-N HyDE candidates only)
+  N =  10   nDCG@10 = 0.4932
+  N =  20   nDCG@10 = 0.6139
+  N =  30   nDCG@10 = 0.6685
+  N =  50   nDCG@10 = 0.7202
+  N =  75   nDCG@10 = 0.7491
+  N = 100   nDCG@10 = 0.7603

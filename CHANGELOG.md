@@ -2,7 +2,7 @@
 
 Every change to the method, the data, or the evaluation gets an entry here, with
 a date and the reason. This is the operational companion to Section 16 of
-`HyDE_Clef_Project_Handbook.pdf` — it is what makes the final report writable in
+the project handbook. It is what makes the final report writable in
 week 8 without trying to reconstruct October from memory.
 
 **Entry format:** what changed, why it mattered, what it affects, what to re-run.
@@ -153,6 +153,29 @@ endpoint is up; prefer the re-stamp if it is not, and say which you did.
 despite the 256K in the model listing. `max_state_chars: 6000` (~1500 tokens)
 fits comfortably either way, but verify against the vLLM deployment before
 raising it.
+
+---
+
+## 2026-12-03
+
+### CL-003 — Submission tidy-up: d3 naming, layout, CPU-only analyses
+
+**Status:** done. No model was re-run; every score in `runs/` is unchanged.
+
+- **Naming.** The re-ranker is the d3 decision model. Files that still said "clef" are renamed:
+  `artifacts/clef_raw.jsonl` → `artifacts/d3_decisions.jsonl`, `runs/S5_clef_noul.trec` → `runs/S5_d3_noul.trec`,
+  `runs/S6_clef_score.trec` → `runs/S6_d3_score.trec` (run tag inside the files updated to match).
+  Earlier entries in this file use the old names.
+- **Provenance (closes CL-002).** The 5,000 decisions are re-stamped `"model": "d3:27b"`, with the vLLM
+  served name kept in `served_model_name`. Probabilities and scores are untouched; `04_rerank_decider.py`
+  rebuilds S5 and S6 byte-identical from the renamed file.
+- **CL-001 was not actioned.** The information-matched cross-encoder run was never executed.
+  `runs/S4_ce.trec` is the title-only run (`runs/S4_ce_query_only.trec` was a byte-identical copy and is
+  removed). `config.yaml` now says `query_fields: [query]` so the config reproduces the reported number,
+  and the README and report state the limitation.
+- **New, CPU-only:** `07_fusion.py` (RRF: H1, E1), `08_diagnostics.py` (judged@10, condensed nDCG@10,
+  pool ceilings, re-rank depth), `09_recalibrate.py` (topic-held-out Platt / isotonic), `10_figures.py`.
+- **Layout.** Tests moved to `tests/`; report in `report/`; figures in `results/figures/`.
 
 ---
 

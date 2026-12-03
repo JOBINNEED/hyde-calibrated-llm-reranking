@@ -3,31 +3,22 @@
 Re-ranks the 5,000 frozen candidates in artifacts/candidates.jsonl using
 cross-encoder/ms-marco-MiniLM-L-6-v2.
 
-INFORMATION PARITY (see CHANGELOG 2026-10-27, CL-001)
------------------------------------------------------
-The decision model in Stage 4b/4c builds its state from BOTH topic fields:
+WHICH TOPIC TEXT THE CROSS-ENCODER SEES
+---------------------------------------
+Each TREC-COVID topic has a terse keyword title (`query`, "coronavirus origin")
+and a natural-language `question` ("what is the origin of COVID-19"). The CE
+query side is composed from `cross_encoder.query_fields` in config.yaml.
 
-    TOPIC: {query}          <- terse keyword title, "coronavirus origin"
-    QUESTION: {question}    <- natural language, "what is the origin of COVID-19"
-    DOCUMENT TITLE: {title}
-    DOCUMENT: {abstract}
+The submitted run runs/S4_ce.trec was produced with the title alone
+(query_fields: [query]), and config.yaml is set to reproduce exactly that.
 
-The original version of this script passed only `query` to the cross-encoder,
-so S4 was scored on strictly less information than S5/S6 -- and on the input
-distribution ms-marco-MiniLM handles worst, since it was trained on
-natural-language questions. Any S5/S6-over-S4 margin measured that way is
-confounded with the input difference rather than attributable to the model.
+The d3 decision model in Stage 4b/4c is shown BOTH fields. S4 is therefore not
+an information-matched baseline for S5/S6, and the S5/S6-over-S4 margin mixes
+a model difference with an input difference (see CHANGELOG CL-001 and the
+report's Limitations section). The matched variants are one command each:
 
-The CE query side is now composed from `cross_encoder.query_fields` (default:
-both fields), making S4 an information-matched baseline. Single-field variants
-remain runnable as an explicit ablation:
-
-    python 04_rerank_ce.py                                   # S4_ce.trec   (query+question)
-    python 04_rerank_ce.py --query-fields query    --tag query_only
-    python 04_rerank_ce.py --query-fields question --tag question_only
-
-Report the STRONGEST cross-encoder configuration as the baseline. A claim to
-beat a supervised re-ranker has to beat its best setting, not a crippled one.
+    python 04_rerank_ce.py --query-fields query question --tag title_question
+    python 04_rerank_ce.py --query-fields question       --tag question_only
 
 Outputs:
   runs/S4_ce.trec (Contract C standard TREC format: qid Q0 docno rank score S4_ce)

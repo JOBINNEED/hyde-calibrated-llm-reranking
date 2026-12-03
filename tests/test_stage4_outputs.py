@@ -1,6 +1,6 @@
 """Stage 4-6 Verification & Acceptance Test.
 
-Validates all produced run files (S4, S5, S6), clef_raw.jsonl (Contract B),
+Validates all produced run files (S4, S5, S6), d3_decisions.jsonl (Contract B),
 metrics.csv, significance.txt, and calibration artifacts independently from disk.
 """
 import json
@@ -88,14 +88,14 @@ def main():
 
     log("=== 1. Validating TREC Run Files (S4, S5, S6) ===")
     validate_trec_file(runs_dir / "S4_ce.trec", "S4_ce", docset)
-    validate_trec_file(runs_dir / "S5_clef_noul.trec", "S5_clef_noul", docset)
-    validate_trec_file(runs_dir / "S6_clef_score.trec", "S6_clef_score", docset)
+    validate_trec_file(runs_dir / "S5_d3_noul.trec", "S5_d3_noul", docset)
+    validate_trec_file(runs_dir / "S6_d3_score.trec", "S6_d3_score", docset)
 
-    log("=== 2. Validating Contract B: clef_raw.jsonl ===")
-    raw_path = art_dir / "clef_raw.jsonl"
-    check("clef_raw.jsonl exists", raw_path.exists())
+    log("=== 2. Validating Contract B: d3_decisions.jsonl ===")
+    raw_path = art_dir / "d3_decisions.jsonl"
+    check("d3_decisions.jsonl exists", raw_path.exists())
     raw_rows = load_jsonl(raw_path)
-    check("clef_raw.jsonl row count == 5000", len(raw_rows) == 5000, f"count={len(raw_rows)}")
+    check("d3_decisions.jsonl row count == 5000", len(raw_rows) == 5000, f"count={len(raw_rows)}")
 
     cand_path = art_dir / "candidates.jsonl"
     cand_rows = load_jsonl(cand_path)
@@ -124,9 +124,9 @@ def main():
         if (str(r.get("qid")), str(r.get("docid"))) not in cand_pairs:
             unmatched_pairs += 1
 
-    check("clef_raw.jsonl Contract B required fields present", bad_schema == 0, f"bad_schema={bad_schema}")
-    check("clef_raw.jsonl probabilities in [0, 1]", bad_prob_range == 0, f"bad_prob={bad_prob_range}")
-    check("clef_raw.jsonl matches candidates.jsonl 1:1", unmatched_pairs == 0, f"unmatched={unmatched_pairs}")
+    check("d3_decisions.jsonl Contract B required fields present", bad_schema == 0, f"bad_schema={bad_schema}")
+    check("d3_decisions.jsonl probabilities in [0, 1]", bad_prob_range == 0, f"bad_prob={bad_prob_range}")
+    check("d3_decisions.jsonl matches candidates.jsonl 1:1", unmatched_pairs == 0, f"unmatched={unmatched_pairs}")
 
     log("=== 3. Validating Evaluation Results ===")
     metrics_csv = results_dir / "metrics.csv"
@@ -137,7 +137,7 @@ def main():
     sig_txt = results_dir / "significance.txt"
     check("significance.txt exists", sig_txt.exists())
     sig_content = sig_txt.read_text(encoding="utf-8")
-    for s_name in ["S1 BM25", "S2 Dense", "S3 HyDE", "S4 Cross-encoder", "S5 Clef noul", "S6 Clef score"]:
+    for s_name in ["S1 BM25", "S2 Dense", "S3 HyDE", "S4 Cross-encoder", "S5 d3 noul", "S6 d3 score"]:
         check(f"significance.txt includes '{s_name}'", s_name in sig_content)
 
     log("=== 4. Validating Calibration Deliverables ===")
@@ -148,12 +148,12 @@ def main():
     cal_json = results_dir / "calibration_metrics.json"
     check("calibration_metrics.json exists", cal_json.exists())
     cal_data = json.loads(cal_json.read_text(encoding="utf-8"))
-    check("calibration_metrics.json contains ECE", "ece" in cal_data["judged_only"]["S5_clef_noul"])
-    check("calibration_metrics.json contains Brier", "brier" in cal_data["judged_only"]["S5_clef_noul"])
-    check("calibration_metrics.json contains threshold transfer analysis", "threshold_transfer_analysis" in cal_data["judged_only"]["S5_clef_noul"])
-    check("threshold transfer mean F1 > 0.80", cal_data["judged_only"]["S5_clef_noul"]["threshold_transfer_analysis"]["mean_f1"] > 0.80)
-    check("calibration_metrics.json contains S6 binary calibration", "ece" in cal_data["judged_only"]["S6_clef_score_binary"])
-    check("S6 binary calibration ECE < 0.10 (well-calibrated)", cal_data["judged_only"]["S6_clef_score_binary"]["ece"] < 0.10)
+    check("calibration_metrics.json contains ECE", "ece" in cal_data["judged_only"]["S5_d3_noul"])
+    check("calibration_metrics.json contains Brier", "brier" in cal_data["judged_only"]["S5_d3_noul"])
+    check("calibration_metrics.json contains threshold transfer analysis", "threshold_transfer_analysis" in cal_data["judged_only"]["S5_d3_noul"])
+    check("threshold transfer mean F1 > 0.80", cal_data["judged_only"]["S5_d3_noul"]["threshold_transfer_analysis"]["mean_f1"] > 0.80)
+    check("calibration_metrics.json contains S6 binary calibration", "ece" in cal_data["judged_only"]["S6_d3_score_binary"])
+    check("S6 binary calibration ECE < 0.10 (well-calibrated)", cal_data["judged_only"]["S6_d3_score_binary"]["ece"] < 0.10)
 
     log("=== 5. Unit Testing TREC Parser Robustness ===")
     from evaluate import _parse_trec_scores

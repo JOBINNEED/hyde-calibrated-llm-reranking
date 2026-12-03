@@ -1,4 +1,4 @@
-"""Shared helpers for the HyDE + pplx-decider Stage 1 pipeline.
+"""Shared helpers for the HyDE + d3 decision-model re-ranking pipeline.
 
 One model on the GPU at a time; every stage reads/writes files on disk.
 """

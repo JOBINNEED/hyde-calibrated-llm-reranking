@@ -1,6 +1,6 @@
 """Stage 6 — Calibration Study (Reliability Diagram, ECE, Brier Score).
 
-Analyzes the calibration of Clef decision-model probabilities against TREC-COVID
+Analyzes the calibration of d3 decision-model probabilities against TREC-COVID
 gold relevance judgements (qrels), fulfilling Section 14 of the Team Handbook:
 - Evaluates both Judged-Only and All-Candidates (unjudged-as-zero) assumptions
 - Compares S5 (noul), S6 (score: both expected-level/2 and P(rel)=P(1)+P(2)),
@@ -10,7 +10,7 @@ gold relevance judgements (qrels), fulfilling Section 14 of the Team Handbook:
 - Generates side-by-side reliability diagrams and confidence histograms in results/calibration.png
 
 Inputs:
-  artifacts/clef_raw.jsonl   (Contract B raw decisions from Stage 4)
+  artifacts/d3_decisions.jsonl   (Contract B raw decisions from Stage 4)
   runs/S4_ce.trec            (Cross-encoder baseline run)
   qrels from ir_datasets
 
@@ -151,7 +151,7 @@ def main():
     results_dir = root / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
 
-    raw_path = art_dir / "clef_raw.jsonl"
+    raw_path = art_dir / "d3_decisions.jsonl"
     if not raw_path.exists():
         raise FileNotFoundError(f"Missing {raw_path}. Run Stage 4 decision re-ranking first.")
 
@@ -243,10 +243,10 @@ def main():
         if len(s4_p_judged) > 0:
             stats_s4_judged = compute_calibration_stats(s4_p_judged, s4_l_judged)
 
-    log(f"[Judged-Only] S5 Clef noul:       ECE={stats_s5_judged['ece']:.4f}, Brier={stats_s5_judged['brier']:.4f}, Best F1={f1_s5_j:.4f} @ thr={thresh_s5_j}")
+    log(f"[Judged-Only] S5 d3 noul:       ECE={stats_s5_judged['ece']:.4f}, Brier={stats_s5_judged['brier']:.4f}, Best F1={f1_s5_j:.4f} @ thr={thresh_s5_j}")
     log(f"[Judged-Only] Threshold Transfer: Topic F1 Mean={transfer_s5_j['mean_f1']:.4f}, Std={transfer_s5_j['std_f1']:.4f}, Min={transfer_s5_j['min_f1']:.4f}, Max={transfer_s5_j['max_f1']:.4f}")
-    log(f"[Judged-Only] S6 Clef score/2:    ECE={stats_s6_judged['ece']:.4f}, Brier={stats_s6_judged['brier']:.4f}")
-    log(f"[Judged-Only] S6 Clef P(1)+P(2):  ECE={stats_s6_bin_judged['ece']:.4f}, Brier={stats_s6_bin_judged['brier']:.4f}")
+    log(f"[Judged-Only] S6 d3 score/2:    ECE={stats_s6_judged['ece']:.4f}, Brier={stats_s6_judged['brier']:.4f}")
+    log(f"[Judged-Only] S6 d3 P(1)+P(2):  ECE={stats_s6_bin_judged['ece']:.4f}, Brier={stats_s6_bin_judged['brier']:.4f}")
     if stats_s4_judged:
         log(f"[Judged-Only] S4 Cross-enc:       ECE={stats_s4_judged['ece']:.4f}, Brier={stats_s4_judged['brier']:.4f}")
 
@@ -271,10 +271,10 @@ def main():
         if len(s4_p_all) > 0:
             stats_s4_all = compute_calibration_stats(s4_p_all, s4_l_all)
 
-    log(f"[Unjudged=0] S5 Clef noul:        ECE={stats_s5_all['ece']:.4f}, Brier={stats_s5_all['brier']:.4f}, Best F1={f1_s5_all:.4f} @ thr={thresh_s5_all}")
+    log(f"[Unjudged=0] S5 d3 noul:        ECE={stats_s5_all['ece']:.4f}, Brier={stats_s5_all['brier']:.4f}, Best F1={f1_s5_all:.4f} @ thr={thresh_s5_all}")
     log(f"[Unjudged=0] Threshold Transfer:  Topic F1 Mean={transfer_s5_all['mean_f1']:.4f}, Std={transfer_s5_all['std_f1']:.4f}")
-    log(f"[Unjudged=0] S6 Clef score/2:     ECE={stats_s6_all['ece']:.4f}, Brier={stats_s6_all['brier']:.4f}")
-    log(f"[Unjudged=0] S6 Clef P(1)+P(2):   ECE={stats_s6_bin_all['ece']:.4f}, Brier={stats_s6_bin_all['brier']:.4f}")
+    log(f"[Unjudged=0] S6 d3 score/2:     ECE={stats_s6_all['ece']:.4f}, Brier={stats_s6_all['brier']:.4f}")
+    log(f"[Unjudged=0] S6 d3 P(1)+P(2):   ECE={stats_s6_bin_all['ece']:.4f}, Brier={stats_s6_bin_all['brier']:.4f}")
 
     # -------------------------------------------------------------
     # Generate Publication-Quality Dual Reliability Diagram (2x2)
@@ -294,19 +294,19 @@ def main():
     ax_c_j.plot([b["mean_pred"] for b in s5_bins_j if b["count"] > 0],
                 [b["mean_obs"] for b in s5_bins_j if b["count"] > 0],
                 "s-", color="#1f77b4", linewidth=2, markersize=7,
-                label=f"S5 Clef (noul) — ECE: {stats_s5_judged['ece']:.3f}, Brier: {stats_s5_judged['brier']:.3f}")
+                label=f"S5 d3 (noul) — ECE: {stats_s5_judged['ece']:.3f}, Brier: {stats_s5_judged['brier']:.3f}")
 
     s6_bin_bins_j = stats_s6_bin_judged["bins"]
     ax_c_j.plot([b["mean_pred"] for b in s6_bin_bins_j if b["count"] > 0],
                 [b["mean_obs"] for b in s6_bin_bins_j if b["count"] > 0],
                 "D-", color="#d62728", linewidth=2, markersize=6.5,
-                label=f"S6 Clef P(1)+P(2) — ECE: {stats_s6_bin_judged['ece']:.3f}, Brier: {stats_s6_bin_judged['brier']:.3f}")
+                label=f"S6 d3 P(1)+P(2) — ECE: {stats_s6_bin_judged['ece']:.3f}, Brier: {stats_s6_bin_judged['brier']:.3f}")
 
     s6_bins_j = stats_s6_judged["bins"]
     ax_c_j.plot([b["mean_pred"] for b in s6_bins_j if b["count"] > 0],
                 [b["mean_obs"] for b in s6_bins_j if b["count"] > 0],
                 "^--", color="#ff7f0e", linewidth=1.8, markersize=6.5, alpha=0.85,
-                label=f"S6 Clef (score/2) — ECE: {stats_s6_judged['ece']:.3f}")
+                label=f"S6 d3 (score/2) — ECE: {stats_s6_judged['ece']:.3f}")
 
     if stats_s4_judged:
         s4_bins_j = stats_s4_judged["bins"]
@@ -344,19 +344,19 @@ def main():
     ax_c_a.plot([b["mean_pred"] for b in s5_bins_a if b["count"] > 0],
                 [b["mean_obs"] for b in s5_bins_a if b["count"] > 0],
                 "s-", color="#1f77b4", linewidth=2, markersize=7,
-                label=f"S5 Clef (noul) — ECE: {stats_s5_all['ece']:.3f}, Brier: {stats_s5_all['brier']:.3f}")
+                label=f"S5 d3 (noul) — ECE: {stats_s5_all['ece']:.3f}, Brier: {stats_s5_all['brier']:.3f}")
 
     s6_bin_bins_a = stats_s6_bin_all["bins"]
     ax_c_a.plot([b["mean_pred"] for b in s6_bin_bins_a if b["count"] > 0],
                 [b["mean_obs"] for b in s6_bin_bins_a if b["count"] > 0],
                 "D-", color="#d62728", linewidth=2, markersize=6.5,
-                label=f"S6 Clef P(1)+P(2) — ECE: {stats_s6_bin_all['ece']:.3f}, Brier: {stats_s6_bin_all['brier']:.3f}")
+                label=f"S6 d3 P(1)+P(2) — ECE: {stats_s6_bin_all['ece']:.3f}, Brier: {stats_s6_bin_all['brier']:.3f}")
 
     s6_bins_a = stats_s6_all["bins"]
     ax_c_a.plot([b["mean_pred"] for b in s6_bins_a if b["count"] > 0],
                 [b["mean_obs"] for b in s6_bins_a if b["count"] > 0],
                 "^--", color="#ff7f0e", linewidth=1.8, markersize=6.5, alpha=0.85,
-                label=f"S6 Clef (score/2) — ECE: {stats_s6_all['ece']:.3f}")
+                label=f"S6 d3 (score/2) — ECE: {stats_s6_all['ece']:.3f}")
 
     if stats_s4_all:
         s4_bins_a = stats_s4_all["bins"]
@@ -399,7 +399,7 @@ def main():
         "judged_candidates": n_judged,
         "judged_fraction": round(judged_pct / 100.0, 4),
         "judged_only": {
-            "S5_clef_noul": {
+            "S5_d3_noul": {
                 "ece": stats_s5_judged["ece"],
                 "brier": stats_s5_judged["brier"],
                 "optimal_threshold": thresh_s5_j,
@@ -407,12 +407,12 @@ def main():
                 "threshold_transfer_analysis": transfer_s5_j,
                 "bins": stats_s5_judged["bins"]
             },
-            "S6_clef_score": {
+            "S6_d3_score": {
                 "ece": stats_s6_judged["ece"],
                 "brier": stats_s6_judged["brier"],
                 "bins": stats_s6_judged["bins"]
             },
-            "S6_clef_score_binary": {
+            "S6_d3_score_binary": {
                 "ece": stats_s6_bin_judged["ece"],
                 "brier": stats_s6_bin_judged["brier"],
                 "bins": stats_s6_bin_judged["bins"]
@@ -423,7 +423,7 @@ def main():
             } if stats_s4_judged else None
         },
         "all_candidates_unjudged_as_zero": {
-            "S5_clef_noul": {
+            "S5_d3_noul": {
                 "ece": stats_s5_all["ece"],
                 "brier": stats_s5_all["brier"],
                 "optimal_threshold": thresh_s5_all,
@@ -431,12 +431,12 @@ def main():
                 "threshold_transfer_analysis": transfer_s5_all,
                 "bins": stats_s5_all["bins"]
             },
-            "S6_clef_score": {
+            "S6_d3_score": {
                 "ece": stats_s6_all["ece"],
                 "brier": stats_s6_all["brier"],
                 "bins": stats_s6_all["bins"]
             },
-            "S6_clef_score_binary": {
+            "S6_d3_score_binary": {
                 "ece": stats_s6_bin_all["ece"],
                 "brier": stats_s6_bin_all["brier"],
                 "bins": stats_s6_bin_all["bins"]

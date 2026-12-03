@@ -19,14 +19,14 @@ SYSTEMS = [
     ("S1 BM25", "S1_bm25.trec"),
     ("S2 Dense", "S2_dense.trec"),
     ("S3 HyDE", "S3_hyde.trec"),
-    ("S4 Cross-encoder", "S4_ce.trec"),
-    # Input-composition ablations for the CE baseline (CHANGELOG CL-001).
-    # Only evaluated when the corresponding file exists.
-    ("S4b CE (query only)", "S4_ce_query_only.trec"),
+    ("H1 RRF(BM25,HyDE)", "H1_rrf_bm25_hyde.trec"),          # CPU-only fusion, 07_fusion.py
+    ("S4 Cross-encoder", "S4_ce.trec"),                      # CE query side = keyword title
+    # Optional CE input variants (see 04_rerank_ce.py). Evaluated only if the file exists.
+    ("S4b CE (title + question)", "S4_ce_title_question.trec"),
     ("S4c CE (question only)", "S4_ce_question_only.trec"),
-    ("S5 Clef noul", "S5_clef_noul.trec"),
-    ("S6 Clef score", "S6_clef_score.trec"),
-    ("S7 Clef flash", "S7_clef_flash.trec"),
+    ("S5 d3 noul", "S5_d3_noul.trec"),
+    ("S6 d3 score", "S6_d3_score.trec"),
+    ("E1 RRF(S4,S5,S6)", "E1_rrf_s4_s5_s6.trec"),            # CPU-only fusion, 07_fusion.py
 ]
 
 

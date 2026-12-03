@@ -16,3 +16,7 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local working notes and planning documents, not part of the submission
+_local_notes/
+*.bak

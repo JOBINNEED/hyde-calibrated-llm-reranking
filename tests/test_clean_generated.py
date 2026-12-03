@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
-here = Path(__file__).resolve().parent
+here = Path(__file__).resolve().parent.parent / "scripts"
+import sys; sys.path.insert(0, str(here))
 spec = importlib.util.spec_from_file_location("t02", here / "02_generate.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 

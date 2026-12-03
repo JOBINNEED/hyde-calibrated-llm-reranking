@@ -5,9 +5,9 @@ candidates in artifacts/candidates.jsonl, evaluating both 'noul' and 'score'
 questions simultaneously in concurrent batches.
 
 Outputs:
-  artifacts/clef_raw.jsonl   (Contract B schema: raw decision probabilities)
-  runs/S5_clef_noul.trec     (Standard TREC: qid Q0 docno rank score S5_clef_noul)
-  runs/S6_clef_score.trec    (Standard TREC: qid Q0 docno rank score S6_clef_score)
+  artifacts/d3_decisions.jsonl   (Contract B schema: raw decision probabilities)
+  runs/S5_d3_noul.trec     (Standard TREC: qid Q0 docno rank score S5_d3_noul)
+  runs/S6_d3_score.trec    (Standard TREC: qid Q0 docno rank score S6_d3_score)
 """
 import json
 import os
@@ -186,8 +186,8 @@ def main():
     ds_id = cfg.get("dataset", {}).get("ir_id", "cord19/trec-covid")
     doc_meta = load_doc_metadata(ds_id)
 
-    # Check for existing clef_raw.jsonl to support checkpoint / resume
-    raw_path = art_dir / "clef_raw.jsonl"
+    # Check for existing d3_decisions.jsonl to support checkpoint / resume
+    raw_path = art_dir / "d3_decisions.jsonl"
     existing_records = []
     done_keys = set()
     if raw_path.exists():
@@ -265,31 +265,31 @@ def main():
         qid = str(r["qid"])
         by_qid.setdefault(qid, []).append(r)
 
-    # Produce runs/S5_clef_noul.trec
-    log("Building runs/S5_clef_noul.trec...")
+    # Produce runs/S5_d3_noul.trec
+    log("Building runs/S5_d3_noul.trec...")
     s5_records = []
     for qid in sorted(by_qid.keys(), key=lambda x: int(x) if x.isdigit() else x):
         topic_cands = list(by_qid[qid])
         # Sort by noul probability descending, break ties by stage_a_rank ascending
         topic_cands.sort(key=lambda x: (-x["probability"], x["stage_a_rank"]))
         for rank, c in enumerate(topic_cands, start=1):
-            s5_records.append((qid, c["docid"], rank, c["probability"], "S5_clef_noul"))
+            s5_records.append((qid, c["docid"], rank, c["probability"], "S5_d3_noul"))
 
-    out_s5 = runs_dir / "S5_clef_noul.trec"
+    out_s5 = runs_dir / "S5_d3_noul.trec"
     n5 = write_trec_6col(out_s5, s5_records)
     log(f"Wrote {n5} lines to {out_s5}")
 
-    # Produce runs/S6_clef_score.trec
-    log("Building runs/S6_clef_score.trec...")
+    # Produce runs/S6_d3_score.trec
+    log("Building runs/S6_d3_score.trec...")
     s6_records = []
     for qid in sorted(by_qid.keys(), key=lambda x: int(x) if x.isdigit() else x):
         topic_cands = list(by_qid[qid])
         # Sort by expected score descending, break ties by stage_a_rank ascending
         topic_cands.sort(key=lambda x: (-x["score"], x["stage_a_rank"]))
         for rank, c in enumerate(topic_cands, start=1):
-            s6_records.append((qid, c["docid"], rank, c["score"], "S6_clef_score"))
+            s6_records.append((qid, c["docid"], rank, c["score"], "S6_d3_score"))
 
-    out_s6 = runs_dir / "S6_clef_score.trec"
+    out_s6 = runs_dir / "S6_d3_score.trec"
     n6 = write_trec_6col(out_s6, s6_records)
     log(f"Wrote {n6} lines to {out_s6}")
 
@@ -299,8 +299,8 @@ def main():
     qrels_run = build_qrels(qrels)
 
     runs = load_runs([
-        ("S5 Clef noul", out_s5),
-        ("S6 Clef score", out_s6)
+        ("S5 d3 noul", out_s5),
+        ("S6 d3 score", out_s6)
     ])
     results = {}
     for sid, run in runs.items():
